@@ -1,0 +1,353 @@
+var StoryMiInterface = {
+
+    theme: 'dark',
+
+    config: {
+        button: {
+            icon: '⚙️',
+            bg: {
+                light: '#3bb9e3', // bleu clair océan
+                dark: '#145374',  // bleu profond
+            },
+            over: {
+                dark: '#3bb9e3', // bleu clair océan
+                light: '#145374', // bleu profond
+            }
+        },
+    },
+
+    colors: {
+        sys: {
+            light: '#b3e6e6', // turquoise pâle
+            dark: '#0c2d48'   // bleu nuit
+        },
+        text: {
+            dark: '#e0f7fa',  // bleu très clair
+            light: '#0c2d48'  // bleu nuit
+        },
+        body: {
+            dark: '#145374',  // bleu profond
+            light: '#b3e6e6'  // turquoise pâle
+        },
+        bg: {
+            light: '#d0f4f7', // bleu très pâle
+            dark: '#0c2d48',  // bleu nuit
+            image: null
+        }
+    },
+
+
+    init: (target = '#StoryMiInterface') => {
+        StoryMiInterface.HTMLE = document.querySelector(target);
+        StoryMiInterface.HTMLE.classList.add('chat-wrapper');
+        StoryMiInterface._createHTML();
+        StoryMiInterface.themeUpdate();
+    },
+
+    _addCSS: (CSS) => {
+        const style = document.createElement('style');
+        style.textContent = CSS;
+        document.head.appendChild(style);
+    },
+
+    _createHTML: () => {
+        const container = document.createElement('div');
+        container.className = 'chat-container';
+
+        const body = document.createElement('div');
+        body.className = 'chat-body';
+        body.id = 'chat-body';
+        container.appendChild(body);
+
+        const btn = document.createElement('button');
+        btn.className = 'settings-btn';
+        btn.innerHTML = StoryMiInterface.config.button.icon;
+        btn.onclick = () => StoryMiInterface._toggleModal();
+        container.appendChild(btn);
+
+        StoryMiInterface.HTMLE.innerHTML = '';
+        StoryMiInterface.HTMLE.appendChild(container);
+        StoryMiInterface.body = body;
+
+        StoryMiInterface._createModal();
+        StoryMiInterface._addCSS(`
+            body {
+                font-color: var(--text);
+                margin:0; padding:0; 
+                background: var(--body);
+            }
+
+          .chat-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--bg);
+          }
+
+          .chat-container {
+            width: 100%;
+            max-width: 500px;
+            height: 95vh;
+            border-radius: 18px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+          }
+
+          .chat-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            scroll-behavior: smooth;
+            background: var(--body);
+          }
+
+          .message-block {
+            display: flex;
+            margin-bottom: 10px;
+            align-items: flex-start;
+            animation: bubbleIn 0.4s ease;
+            max-width: 85%;
+          }
+
+          .message-block.left {
+            align-self: flex-start;
+            flex-direction: row;
+          }
+
+          .message-block.right {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+          }
+
+          .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            margin: 0 8px;
+          }
+
+          .msg-content {
+            padding: 10px 14px;
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+          }
+
+          .name {
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 4px;
+          }
+
+          .msg-text {
+            font-size: 14px;
+            word-wrap: break-word;
+          }
+
+          .system {
+            align-self: center;
+            font-size: 12px;
+            padding: 8px 14px;
+            border-radius: 18px;
+            margin: 8px 0;
+            text-align: center;
+            animation: bubbleIn 0.4s ease;
+          }
+
+          .choice-block {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 10px 0;
+            justify-content: center;
+          }
+
+          .choice-block button {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 18px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s ease;
+            color: var(--text);
+          }
+
+          .settings-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            font-size: 18px;
+            cursor: pointer;
+          }
+
+          .modal {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+          }
+
+          .modal.show {
+            display: flex;
+          }
+
+          .modal-content {
+            background: var(--body);
+            padding: 20px;
+            border-radius: 14px;
+            min-width: 280px;
+            max-width: 90%;
+            animation: bubbleIn 0.3s ease;
+          }
+
+          @keyframes bubbleIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+          }
+        `);
+    },
+
+    _createModal: () => {
+        const modal = document.createElement('div');
+        modal.className = 'modal';
+        modal.id = 'chat-settings';
+
+        const content = document.createElement('div');
+        content.className = 'modal-content';
+        content.innerHTML = `
+          <h3>Choisir un thème</h3>
+          <label><input type="radio" name="theme" value="light"> Clair</label><br>
+          <label><input type="radio" name="theme" value="dark"> Sombre</label><br><br>
+          <button onclick="document.getElementById('chat-settings').classList.remove('show')">Fermer</button>
+        `;
+        modal.appendChild(content);
+        document.body.appendChild(modal);
+
+        content.querySelectorAll('input[name="theme"]').forEach(input => {
+            input.onclick = () => StoryMiInterface.themeUpdate(input.value);
+        });
+    },
+
+    _toggleModal: () => {
+        document.getElementById('chat-settings').classList.toggle('show');
+    },
+
+    themeUpdate: (mode) => {
+        StoryMiInterface.theme = mode || StoryMiInterface.theme;
+
+        StoryMiInterface.colors.btnBg = StoryMiInterface.config.button.bg;
+        StoryMiInterface.colors.btnOver = StoryMiInterface.config.button.over;
+
+
+        Object.keys(StoryMiInterface.colors).forEach(key => {
+            document.documentElement.style.setProperty(
+                '--' + key,
+                StoryMiInterface.colors[key][StoryMiInterface.theme]
+            )
+        });
+    },
+
+    chars: {},
+
+    defaultChar: {
+        id: 'default',
+        name: 'Character',
+        side: 'left',
+        img: 'https://randomuser.me/api/portraits/lego/2.jpg',
+        color: {
+            light: '#d0f4f7', // bleu très pâle
+            dark: '#145374'   // bleu profond
+        }
+
+    },
+
+    addChar: (char) => {
+        char.id = char.id || char.name.toLowerCase();
+        const newChar = Object.assign({}, StoryMiInterface.defaultChar, char || {});
+
+
+        StoryMiInterface.colors['char-' + newChar.id] = newChar.color;
+        StoryMiInterface.chars[newChar.id] = newChar;
+    },
+
+    addMsg: (msg, charID) => {
+        if ([undefined, '', 'sys', null].includes(charID)) {
+            const sys = document.createElement('div');
+            sys.className = 'system';
+            sys.style.backgroundColor = 'var(--sys)';
+            sys.innerHTML = markdownToHtml(msg);
+            StoryMiInterface.body.appendChild(sys);
+        } else {
+            const char = StoryMiInterface.chars[charID];
+
+            const block = document.createElement('div');
+            block.className = `message-block ${char.side}`;
+
+            const avatar = document.createElement('img');
+            avatar.className = 'avatar';
+            avatar.src = char.img;
+
+            const content = document.createElement('div');
+            content.className = 'msg-content';
+            content.style.backgroundColor = `var(--char-${char.id})`;
+
+            const name = document.createElement('div');
+            name.className = 'name';
+            name.textContent = char.name;
+
+            const text = document.createElement('div');
+            text.className = 'msg-text';
+            text.innerHTML = markdownToHtml(msg);
+
+            content.appendChild(name);
+            content.appendChild(text);
+            block.appendChild(avatar);
+            block.appendChild(content);
+            StoryMiInterface.body.appendChild(block);
+        }
+
+        // StoryMiInterface.body.scrollTop = StoryMiInterface.body.scrollHeight;
+
+        StoryMiInterface.themeUpdate();
+    },
+
+    itemChoiced:0,
+
+    addChoices:(choicesArray) =>{
+        StoryMiInterface.itemChoiced = 0;
+        const block = document.createElement('div');
+        block.className = 'choice-block';
+
+        choicesArray.forEach((choice, key) => {
+            const btn = document.createElement('button');
+            btn.innerHTML = markdownToHtml(choice);
+            btn.style.backgroundColor = 'var(--btnBg)';
+            btn.onmouseover = () => btn.style.backgroundColor = 'var(--btnOver)';
+            btn.onmouseout = () => btn.style.backgroundColor = 'var(--btnBg)';
+            btn.onclick = () => {
+                StoryMiInterface.addMsg(choice, 'user');
+                block.remove();
+                StoryMiInterface.itemChoiced = key + 1;
+            };
+            block.appendChild(btn);
+        });
+
+        StoryMiInterface.body.appendChild(block);
+        // StoryMiInterface.body.scrollTop = StoryMiInterface.body.scrollHeight;
+    }
+}
+
+var StoryMiIJSLoaded = true;
