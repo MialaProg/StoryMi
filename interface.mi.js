@@ -6,8 +6,8 @@ var StoryMiInterface = {
         button: {
             icon: '⚙️',
             bg: {
-                light: '#3bb9e3', // bleu clair océan
-                dark: '#145374',  // bleu profond
+                light: '#65cdf0ff', // bleu clair océan
+                dark: '#16425aff',  // bleu profond
             },
             over: {
                 dark: '#3bb9e3', // bleu clair océan
@@ -19,7 +19,7 @@ var StoryMiInterface = {
     colors: {
         sys: {
             light: '#b3e6e6', // turquoise pâle
-            dark: '#0c2d48'   // bleu nuit
+            dark: '#2d5d85ff'   // bleu nuit
         },
         text: {
             dark: '#e0f7fa',  // bleu très clair
@@ -72,9 +72,10 @@ var StoryMiInterface = {
         StoryMiInterface._createModal();
         StoryMiInterface._addCSS(`
             body {
-                font-color: var(--text);
+                color: var(--text);
                 margin:0; padding:0; 
                 background: var(--body);
+                font-family: Noto Sans;
             }
 
           .chat-wrapper {
@@ -140,18 +141,15 @@ var StoryMiInterface = {
 
           .name {
             font-weight: bold;
-            font-size: 13px;
             margin-bottom: 4px;
           }
 
           .msg-text {
-            font-size: 14px;
             word-wrap: break-word;
           }
 
           .system {
             align-self: center;
-            font-size: 12px;
             padding: 8px 14px;
             border-radius: 18px;
             margin: 8px 0;
@@ -172,9 +170,9 @@ var StoryMiInterface = {
             border: none;
             border-radius: 18px;
             cursor: pointer;
-            font-size: 14px;
             transition: background-color 0.3s ease;
             color: var(--text);
+            font-size: 15px;
           }
 
           .settings-btn {
@@ -268,8 +266,8 @@ var StoryMiInterface = {
         side: 'left',
         img: 'https://randomuser.me/api/portraits/lego/2.jpg',
         color: {
-            light: '#d0f4f7', // bleu très pâle
-            dark: '#145374'   // bleu profond
+            light: '#babff1ff',
+            dark: '#1b3266ff'
         }
 
     },
@@ -283,15 +281,19 @@ var StoryMiInterface = {
         StoryMiInterface.chars[newChar.id] = newChar;
     },
 
-    addMsg: (msg, charID) => {
+
+
+    createMsg: (msg, charID) => {
+        StoryMiInterface.lastWriter = charID;
         if ([undefined, '', 'sys', null].includes(charID)) {
             const sys = document.createElement('div');
             sys.className = 'system';
             sys.style.backgroundColor = 'var(--sys)';
             sys.innerHTML = markdownToHtml(msg);
             StoryMiInterface.body.appendChild(sys);
+            StoryMiInterface.lastMsgBody = sys;
         } else {
-            const char = StoryMiInterface.chars[charID];
+            const char = StoryMiInterface.chars[charID.toLowerCase()];
 
             const block = document.createElement('div');
             block.className = `message-block ${char.side}`;
@@ -302,7 +304,10 @@ var StoryMiInterface = {
 
             const content = document.createElement('div');
             content.className = 'msg-content';
-            content.style.backgroundColor = `var(--char-${char.id})`;
+
+            // Escape special characters in char.id for CSS variable usage
+            const cssSafeId = char.id.replace(/[^a-zA-Z0-9_-]/g, '\\$&');
+            content.style.backgroundColor = `var(--char-${cssSafeId})`;
 
             const name = document.createElement('div');
             name.className = 'name';
@@ -311,6 +316,8 @@ var StoryMiInterface = {
             const text = document.createElement('div');
             text.className = 'msg-text';
             text.innerHTML = markdownToHtml(msg);
+
+            StoryMiInterface.lastMsgBody = text;
 
             content.appendChild(name);
             content.appendChild(text);
@@ -324,9 +331,21 @@ var StoryMiInterface = {
         StoryMiInterface.themeUpdate();
     },
 
-    itemChoiced:0,
+    lastWriter: 'none',
+    lastMsgBody: undefined,
 
-    addChoices:(choicesArray) =>{
+    addMsg: (msg, charID) => {
+        if (StoryMiInterface.lastWriter === charID && StoryMiInterface.lastMsgBody) {
+            StoryMiInterface.lastMsgBody.innerHTML += '<br>' + markdownToHtml(msg);
+            return;
+        }
+
+        StoryMiInterface.createMsg(msg, charID);
+    },
+
+    itemChoiced: 0,
+
+    addChoices: (choicesArray) => {
         StoryMiInterface.itemChoiced = 0;
         const block = document.createElement('div');
         block.className = 'choice-block';
@@ -338,7 +357,7 @@ var StoryMiInterface = {
             btn.onmouseover = () => btn.style.backgroundColor = 'var(--btnOver)';
             btn.onmouseout = () => btn.style.backgroundColor = 'var(--btnBg)';
             btn.onclick = () => {
-                StoryMiInterface.addMsg(choice, 'user');
+                StoryMiInterface.addMsg(choice, Story.user);
                 block.remove();
                 StoryMiInterface.itemChoiced = key + 1;
             };

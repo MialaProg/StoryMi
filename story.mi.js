@@ -61,7 +61,7 @@ function wait(condition, interval = 100, timeout = 10 ** 7) {
 // Code
 var StoryMiMetaData, StoryMiMetaDataJSLoaded;
 var Story = {
-    name: 'smSM',
+    name: 'lcsm',
     tags: {},
     choices: {},
     db: []

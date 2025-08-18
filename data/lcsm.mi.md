@@ -1,5 +1,6 @@
+::init
 !
-#Prologue
+# Prologue
 L'océan est là.
 Ici aussi.
 A nouveau là-bas.
@@ -7,7 +8,7 @@ Tout autour de moi.
 **Je veux rentrer !**
 L'eau m'encercle.
 Elle m'attaque.
-!unnamed
+!?
 A l'aide !
 !
 Elle m'engloutit.
@@ -28,20 +29,22 @@ La lame s'abat sur moi.
 !
 Une erreur est survenue.
 Veuillez nous excuser pour ce désagrément.
-:pfuite1
+.pfuite1
 Je n'allais sans doute pas assez vite.
 :goto:pfuiteend
-:pfuite2
+.pfuite2
 Personne n'aurait pû m'entendre de toute façon.
 :goto:pfuiteend
+.pfuite3
 Ma résistance n'avait servi à rien.
-:pfuiteend
+.pfuiteend
 Je sombre maintenant dans les profondeurs abyssales…
+::chap1
 !!next
 *(Continuer)*
 !! 
 !
-#Chapitre 1
+# Chapitre 1
 Je me réveillais précipitamment.
 “Ce n'est ni la première fois, ni la dernière…” pensais-je avant de me lever.
 Je m'habillais mollement et me préparais pour la sortie “formation pêche” d'aujourd'hui.
@@ -60,9 +63,9 @@ Arrête !
 :if:1.sortie:2:1.s.rs
 De toute façon tu n'as pas bien le choix…
 :goto:1.s.e
-:1.s.rs
+.1.s.rs
 C'est pas faux.
-:1.s.e
+.1.s.e
 !Cléo
 Tu as de la chance, toi, tu as encore deux ans de répit !
 !Père
