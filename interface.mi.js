@@ -4,7 +4,8 @@ var StoryMiInterface = {
 
     config: {
         button: {
-            icon: '⚙️',
+            icon: '📖',
+            settings: '⚙️',
             bg: {
                 light: '#65cdf0ff', // bleu clair océan
                 dark: '#16425aff',  // bleu profond
@@ -36,6 +37,7 @@ var StoryMiInterface = {
         }
     },
 
+    chars: {},
 
     init: (target = '#StoryMiInterface') => {
         StoryMiInterface.HTMLE = document.querySelector(target);
@@ -209,6 +211,8 @@ var StoryMiInterface = {
             min-width: 280px;
             max-width: 90%;
             animation: bubbleIn 0.3s ease;
+            max-height: 80vh;
+            overflow: scroll;
           }
 
           @keyframes bubbleIn {
@@ -222,15 +226,52 @@ var StoryMiInterface = {
         const modal = document.createElement('div');
         modal.className = 'modal';
         modal.id = 'chat-settings';
+        modal.onclick = (e) => {
+            if (e.target === modal) {
+                modal.classList.remove('show');
+            }
+        };
 
         const content = document.createElement('div');
         content.className = 'modal-content';
         content.innerHTML = `
-          <h3>Choisir un thème</h3>
-          <label><input type="radio" name="theme" value="light"> Clair</label><br>
-          <label><input type="radio" name="theme" value="dark"> Sombre</label><br><br>
-          <button onclick="document.getElementById('chat-settings').classList.remove('show')">Fermer</button>
+            <h3>Choisir un thème</h3>
+            <label><input type="radio" name="theme" value="light"> Clair</label><br>
+            <label><input type="radio" name="theme" value="dark"> Sombre</label>
+            <br><br>
+            <button onclick="saveOnComputer();">Sauvegarder</button>
+            <button onclick="loadFromComputer();">Restaurer</button>
+            <br>
+            <button onclick="if(confirm('Réinitialiser toutes les sauvegardes ?')) { window.StorySaves = []; localStorage.removeItem('StoryMiSaves'); location.reload();}">Réinitialiser sauvegardes</button>
+            <br><br>
+            <div id="story-saves-list" style="margin-top:16px;">
+                <h4>Sauvegardes: </h4>
+                <ul id="story-saves-ul" style="padding-left:18px;"></ul>
+            </div>
+            <br><br>
+            <button onclick="document.getElementById('chat-settings').classList.remove('show')">Fermer</button>
         `;
+
+        // updateStorySavesList
+        function updateStorySavesList() {
+            const saves = window.StorySaves || [];
+            const ul = document.getElementById('story-saves-ul');
+            if (!ul) return;
+            console.log('Update chaps')
+            ul.innerHTML = '';
+            saves.forEach((save, idx) => {
+                const li = document.createElement('li');
+                li.textContent = save.name || "Sauvegarde" + (idx + 1);
+                li.style.cursor = 'pointer';
+                li.onclick = () => {
+                    restoreStory(idx);
+                    StoryMiInterface.body.scrollTop = StoryMiInterface.body.scrollHeight;
+                };
+                ul.appendChild(li);
+            });
+        }
+        setInterval(updateStorySavesList, 1000);
+
         modal.appendChild(content);
         document.body.appendChild(modal);
 
@@ -258,8 +299,6 @@ var StoryMiInterface = {
         });
     },
 
-    chars: {},
-
     defaultChar: {
         id: 'default',
         name: 'Character',
@@ -281,7 +320,8 @@ var StoryMiInterface = {
         StoryMiInterface.chars[newChar.id] = newChar;
     },
 
-
+    lastWriter: 'none',
+    lastMsgBody: undefined,
 
     createMsg: (msg, charID) => {
         StoryMiInterface.lastWriter = charID;
@@ -330,9 +370,6 @@ var StoryMiInterface = {
 
         StoryMiInterface.themeUpdate();
     },
-
-    lastWriter: 'none',
-    lastMsgBody: undefined,
 
     addMsg: (msg, charID) => {
         if (StoryMiInterface.lastWriter === charID && StoryMiInterface.lastMsgBody) {

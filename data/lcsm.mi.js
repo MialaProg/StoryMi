@@ -22,9 +22,13 @@ StoryMiMetaData = {
         });
 
         Story.user = '?';
+        Story.chap = 'Prologue';
         
     },
-    chap1: () => {Story.user = 'Cléo';}
+    chap1: () => {
+        Story.user = 'Cléo';
+        Story.chap = 'Chapitre 1';
+    }
 };
 
 
