@@ -60,6 +60,7 @@ Oui.
 Non, mais ai-je bien le choix ?
 Arrête !
 !!
+!noa
 :if:1.sortie:2:1.s.rs
 De toute façon tu n'as pas bien le choix…
 :goto:1.s.e
