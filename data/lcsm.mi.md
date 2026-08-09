@@ -97,11 +97,13 @@ Fini ton pain ! Ne gâche pas la nourriture de Poséidon !
 !Cléo
 Oui, père…
 !
-Je mis le pain dans ma poche pour le mettre
+Après avoir croqué un bout, je mis le pain dans ma poche pour le mettre
 !!1.pain
 dans mon sac.
 discrètement à la poubelle.
 !!
 :if:1.pain:1:1.pain.e
 Poséidon comprendra: un pain aussi immangeable !
-
+.1.pain.e
+!
+*FIN de la version `0.01.0`*
