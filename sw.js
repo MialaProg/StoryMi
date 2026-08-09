@@ -1,4 +1,4 @@
-const CACHE_NAME = 'storymi-0.01.1';
+const CACHE_NAME = 'storymi-0.01.2';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 
