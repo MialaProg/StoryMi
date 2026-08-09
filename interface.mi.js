@@ -90,7 +90,7 @@ var StoryMiInterface = {
           .chat-container {
             width: 100%;
             max-width: 500px;
-            height: 95vh;
+            height: 95svh;
             border-radius: 18px;
             overflow: hidden;
             display: flex;
