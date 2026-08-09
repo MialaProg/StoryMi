@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Afficher README</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2rem; }
+    pre { white-space: pre-wrap; word-break: break-word; background: #f8f8f8; padding: 1rem; border: 1px solid #ddd; }
+    a.button { display: inline-block; margin: 0.5rem 0; padding: 0.6rem 1rem; background: #007acc; color: white; text-decoration: none; border-radius: 4px; }
+    a.button:hover { background: #005a9e; }
+  </style>
+</head>
+<body>
+  <h1>README.md</h1>
+  <p><a class="button" href="README.md" target="_blank" rel="noreferrer">Ouvrir README.md</a></p>
+  <p><a class="button" href="./data/lcsm.mi.md" download>Télécharger lcsm.mi.md</a></p>
+  <pre id="readme">Chargement de README.md...</pre>
+  <script>
+    fetch('README.md')
+      .then(response => {
+        if (!response.ok) throw new Error('Impossible de charger README.md');
+        return response.text();
+      })
+      .then(text => {
+        document.getElementById('readme').textContent = text;
+      })
+      .catch(error => {
+        document.getElementById('readme').textContent = error.message;
+      });
+  </script>
+</body>
+</html>

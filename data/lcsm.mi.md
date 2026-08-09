@@ -103,9 +103,5 @@ dans mon sac.
 discrètement à la poubelle.
 !!
 :if:1.pain:1:1.pain.e
-Poséidon comprendra: un pain aussi inmangeable !
-
-
-
-
+Poséidon comprendra: un pain aussi immangeable !
 

@@ -1,0 +1,25 @@
+{
+  "name": "StoryMiTmp",
+  "short_name": "StoryMi",
+  "description": "Une histoire pas finie",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "./data/tmpfavicon.png",
+      "sizes": "1024x1024",
+      "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Lire",
+      "short_name": "Lire",
+      "description": "Juste lire",
+      "url": "./index.html",
+      "icons": [{ "src": "./data/tmpfavicon.png", "sizes": "1024x1024" }]
+    }
+  ]
+}
